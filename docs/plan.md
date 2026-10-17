@@ -176,9 +176,19 @@ From an audit of the session runtime; Mihai approved each.
 
 1. ~~Release: tag, brew formula~~ (v0.3.0 shipped unsigned, 2026-11-11; main had all of v0.3 under 0.2.1, which was never tagged). Developer ID signing and notarization are wired into the release workflow (`packaging/macos/sign.sh`); they need the certificate and notarization key as secrets (docs/releasing.md), then the README's keychain note changes
 2. Launch: awesome-mcp-servers (Aggregators), Show HN led by the wrong-account story, r/ClaudeAI and r/codex, a note on anthropics/claude-code#27302 (multi-account connectors, 400+ 👍)
-3. Tools on demand (roadmap 6), then registry search/export (roadmap 7)
+3. Rest of roadmap 7 (curated stdio entries, `prune`, `self-update`); tools on demand (roadmap 6) is dropped
 4. Real-service checks from the gaps list; ~~one shared "what resolved here" report model~~ (done, v0.3 step 1); Linux Secret Service edge cases
 5. Side quest: PR to T3 Code wiring `onElicitation` into its Claude adapter so trust prompts work there
+
+## Backlog: waiting on Mihai
+
+macOS signing is parked until these are done (added 2026-10-17, updated 2026-12-16). Agents: remind Mihai when release work comes up.
+
+- [ ] Developer ID Application certificate for team `QJLTVSB2G4`, exported as `.p12`
+- [ ] App Store Connect API key (Team Keys, Developer role) for notarization: `.p8`, Key ID, Issuer ID
+- [ ] Actions secrets `MACOS_CERTIFICATE_P12`, `MACOS_CERTIFICATE_PASSWORD`, `APPLE_API_KEY_P8`, `APPLE_API_KEY_ID`, `APPLE_API_ISSUER_ID` (commands in docs/releasing.md)
+
+Then, on the first signed release: check `codesign -dv` shows `TeamIdentifier=QJLTVSB2G4` on the brew-installed binary, confirm a second `brew upgrade` doesn't ask for the keychain again, and update the README's keychain note.
 
 ## Naming and site
 
