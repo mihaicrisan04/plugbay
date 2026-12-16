@@ -20,12 +20,21 @@ done
 
 work=$(mktemp -d)
 keychain="$work/signing.keychain-db"
-trap 'security delete-keychain "$keychain" 2>/dev/null || true; rm -rf "$work"' EXIT
+# codesign only finds identities in keychains on the user search list, even with --keychain.
+search_list=()
+while IFS= read -r path; do search_list+=("$path"); done < <(security list-keychains -d user | sed -E 's/^[[:space:]]*"(.*)"$/\1/')
+restore() {
+  security list-keychains -d user -s "${search_list[@]}" || true
+  security delete-keychain "$keychain" 2>/dev/null || true
+  rm -rf "$work"
+}
+trap restore EXIT
 
 keychain_password=$(openssl rand -hex 24)
 security create-keychain -p "$keychain_password" "$keychain"
 security set-keychain-settings -lut 3600 "$keychain"
 security unlock-keychain -p "$keychain_password" "$keychain"
+security list-keychains -d user -s "$keychain" "${search_list[@]}"
 printf '%s' "$MACOS_CERTIFICATE_P12" | base64 --decode > "$work/certificate.p12"
 security import "$work/certificate.p12" -k "$keychain" -P "$MACOS_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
 security set-key-partition-list -S apple-tool:,apple: -s -k "$keychain_password" "$keychain" > /dev/null
