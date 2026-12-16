@@ -8,7 +8,8 @@
 //   A path starting `src/`, `tests/` or `examples/` with no such folder next to the doc must
 //   name `apps/cli/` (docs/decisions excepted). Words with globs, placeholders, URLs, `~`, `$`, a leading `/`, `./` or `../` are skipped
 // - every `mise run <task>`, code fences included, against the tasks in mise.toml
-// What it does not check: paths inside code fences, anchors, and words without a `/`.
+// What it does not check: paths inside code fences, anchors, words without a `/`, paths git
+// ignores (local-only, never in a fresh checkout), and apps/web/archive (historical prototypes).
 import { existsSync, readFileSync } from "node:fs";
 import { join, posix } from "node:path";
 import { $ } from "bun";
@@ -19,7 +20,9 @@ const DOCS = [
   "CONTRIBUTING.md",
   ".agents/skills/*/SKILL.md",
   "docs/**/*.md",
-].map((glob) => `:(glob)${glob}`);
+]
+  .map((glob) => `:(glob)${glob}`)
+  .concat(":(exclude)apps/web/archive");
 
 // globs, placeholders, URLs, home, variables, absolute or dot-relative paths, ellipses
 const NOT_A_PATH = /[*<>{}$…]|\.\.\.|^[~/]|^\.\.?\/|:\/\/|^-/;
@@ -129,7 +132,16 @@ if (import.meta.main) {
       ).tasks,
     ),
   );
-  const exists: Exists = (path) => existsSync(join(root, path));
+  // the trailing `/` lets a pattern like `docs/research/` match a folder that is not there
+  const ignoredByGit = (path: string) =>
+    [path, `${path}/`].some(
+      (candidate) =>
+        Bun.spawnSync(["git", "check-ignore", "--quiet", candidate], {
+          cwd: root,
+        }).exitCode === 0,
+    );
+  const exists: Exists = (path) =>
+    existsSync(join(root, path)) || ignoredByGit(path);
   const problems = docs.flatMap((doc) =>
     docProblems(doc, readFileSync(join(root, doc), "utf8"), exists, tasks),
   );

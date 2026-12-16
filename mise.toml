@@ -3,9 +3,10 @@
 actionlint = "1.7.12" # with shellcheck, lints .github in `mise run check`
 shellcheck = "0.11.0"
 bun = "1.4.2" # the JS workspace and scripts/*.ts; same as packageManager in package.json
+node = "24.21.0" # apps/web: astro and playwright run on node
 
 [tasks.check]
-description = "Everything CI checks: fmt, clippy, tests, dependency directions, doc links, JS lint/typecheck/tests, GitHub workflows and shell scripts"
+description = "Everything CI checks: fmt, clippy, tests, dependency directions, doc links, JS lint/typecheck/tests, the site build, GitHub workflows and shell scripts"
 depends = ["check:*"]
 
 [tasks.check-changed]
@@ -37,10 +38,10 @@ hide = true
 description = "Workspace dependencies point downward only (rules: docs/decisions/2026-12-16-v1-cloud-gateway-and-monorepo.md, Monorepo layout)"
 run = "bun scripts/check-deps.ts"
 
-# Needs `bun install` (worktree:setup runs it).
+# Needs `bun install` (worktree:setup runs it). The site's playwright tests are `web:test`, not here.
 [tasks."check:js"]
 hide = true
-run = ["bun run lint", "bun run typecheck", "bun run test"]
+run = ["bun run lint", "bun run typecheck", "bun run test", "bun run build"]
 
 [tasks."check:workflows"]
 hide = true
@@ -61,6 +62,22 @@ run = "scripts/dev-env.sh"
 [tasks."dev:reset"]
 description = "Stop the dev daemon and wipe this worktree's isolated home"
 run = "scripts/dev-env.sh --reset"
+
+[tasks."web:dev"]
+description = "Run the marketing site (apps/web) dev server on http://localhost:4321"
+dir = "apps/web"
+run = "bun run dev"
+
+[tasks."web:build"]
+description = "Build the marketing site into apps/web/dist"
+dir = "apps/web"
+run = "bun run build"
+
+[tasks."web:test"]
+description = "The site's playwright smoke tests against its production build (once: bunx playwright install chromium)"
+depends = ["web:build"]
+dir = "apps/web"
+run = "bun run test"
 
 [tasks."worktree:setup"]
 description = "Make a fresh git worktree productive: tools, JS packages, a cargo build seeded from a sibling worktree, a warm-up build"

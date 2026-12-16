@@ -50,12 +50,14 @@ jobs:
       - name: install rust toolchain
         uses: dtolnay/rust-toolchain@stable
 
+      # bun, and node for the site (apps/web)
       - name: install mise tools
         uses: jdx/mise-action@v5
 
       - name: install js packages
         run: bun install --frozen-lockfile
 
-      - name: dependency directions, doc links, js lint, typecheck and tests, actionlint, shellcheck
+      # check:js also builds the site; its playwright tests (web:test) are not run here
+      - name: dependency directions, doc links, js lint, typecheck, tests and site build, actionlint, shellcheck
         run: |
           mise run check:deps ::: check:docs ::: check:js ::: check:workflows ::: check:shell

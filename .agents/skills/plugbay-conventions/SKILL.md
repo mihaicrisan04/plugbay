@@ -9,7 +9,7 @@ Rust style is `plugbay-rust` (with `rust-best-practices`); this skill does not r
 
 ## Layout and dependencies
 
-- One public repo: Rust in one cargo workspace (`apps/cli`, `apps/gateway`, `crates/*`), TypeScript in one bun workspace (`apps/dashboard`, `packages/*`).
+- One public repo: Rust in one cargo workspace (`apps/cli`, `apps/gateway`, `crates/*`), TypeScript in one bun workspace (`apps/dashboard`, `apps/web`, `packages/*`).
 - Dependencies point downward only: apps → `plugbay-router` → `plugbay-oauth`, `plugbay-vault` → `plugbay-core` → `plugbay-protocol`. No same-layer edges (oauth ↔ vault). `plugbay-testing` may depend on any crate and is only ever a dev-dependency.
 - `apps/cli` and `apps/gateway` never import each other; what both need moves down into a crate.
 - A JS package depends on no workspace package except `@plugbay/api-client`; apps never import each other.
@@ -60,7 +60,7 @@ Rust style is `plugbay-rust` (with `rust-best-practices`); this skill does not r
 ## TypeScript
 
 - bun only (`bun install`, `bun test`, `bun run`), never npm/pnpm/yarn. Stage `package.json` and `bun.lock` together.
-- Lint and format with biome (`bun run lint`, `bun run lint:fix`), typecheck with `tsc` (`bun run typecheck`). `mise run check:js` runs both plus the tests.
+- Lint and format with biome (`bun run lint`, `bun run lint:fix`), typecheck with `tsc` (`bun run typecheck`). `mise run check:js` runs both plus the tests and the site build. `apps/web` is the exception: it keeps its own ultracite `biome.jsonc` (`bun run check` / `bun run fix` there), and its playwright tests run only through `mise run web:test`.
 - TypeScript talks to Rust only through `@plugbay/api-client`, which is generated from `crates/protocol` and never hand-edited.
 - Repo scripts are bun TypeScript in `scripts/`, with the pure part tested beside them (`scripts/check-deps.test.ts`).
 

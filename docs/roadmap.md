@@ -35,7 +35,7 @@ Decisions live in [decisions/](decisions/), one dated file per decision or group
 - Hosting: Fly in the EU with Postgres and a KMS (least work for one person) or AWS with Terraform (what Mihai knows). Leaning Fly
 - JS workspace tool: bun assumed, since plugbay-web already uses it. Mihai's message about which toolchain to adopt was cut off
 - Whether `direct` mode stays as a per-account option
-- When `plugbay-web` moves in and Vercel is pointed at `apps/web`; the old repo keeps deploying until then
+- Pointing Vercel at `apps/web`: plugbay-web was imported on 2026-12-16, but the Vercel project still deploys from the old repo until Mihai sets its root directory to `apps/web` in this repo. The old repo gets archived after that
 
 ## Backlog: waiting on Mihai
 

@@ -13,7 +13,7 @@ Every app and crate has its own `AGENTS.md`. Read it before changing anything in
 | `apps/cli` | the `plugbay` binary (shim, daemon, every command); all shipped code lives here today |
 | `apps/gateway` | the cloud service (Rust, axum), a skeleton that answers `GET /healthz` |
 | `apps/dashboard` | web dashboard (TypeScript), placeholder |
-| `apps/web` | marketing site, placeholder until it moves in from plugbay-web |
+| `apps/web` | marketing site (Astro, `@plugbay/web`), imported from plugbay-web with its history; keeps its own biome config |
 | `crates/protocol`, `crates/core`, `crates/vault`, `crates/oauth`, `crates/router` | shared Rust crates, skeletons until the gateway needs their code |
 | `crates/testing` | test support (echo server, fake OAuth provider), skeleton |
 | `packages/api-client` | TypeScript client for the gateway API, generated |
@@ -37,6 +37,7 @@ mise run dev                # dev daemon in the foreground, debug logs, isolated
 mise run cli -- <args>      # the dev CLI against that home, in its own root = true project: mise run cli -- ls
 mise run dev:reset          # stop the dev daemon and wipe the isolated home
 mise run worktree:setup     # fresh worktree: tools, bun install, cargo target seeded from a sibling, warm-up build
+mise run web:dev            # the marketing site; web:build, web:test (playwright, not in check)
 ```
 
 ## Safety, everywhere

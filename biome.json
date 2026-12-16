@@ -6,7 +6,14 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!apps/cli", "!.agents", "!.claude", "!docs"]
+    "includes": [
+      "**",
+      "!apps/cli",
+      "!apps/web",
+      "!.agents",
+      "!.claude",
+      "!docs"
+    ]
   },
   "formatter": {
     "enabled": true,

@@ -22,10 +22,11 @@ while IFS= read -r file; do
     *.sh) shell=true ;;
     .github/workflows/*) workflows=true ;;
     LICENSE | *.md | docs/* | .agents/* | .claude/* | .gitignore) ;;
+    apps/web/archive/* | apps/web/.agents/* | apps/web/.claude/* | apps/web/.codex/* | apps/web/.impeccable/*) ;;
     Cargo.toml | */Cargo.toml | crates/* | apps/gateway/*) rust=true deps=true ;;
     package.json | */package.json | scripts/check-deps.ts) js=true deps=true ;;
     *.rs | Cargo.lock | apps/cli/*) rust=true ;;
-    *.ts | *.json | bun.lock | apps/dashboard/* | packages/*) js=true ;; # biome.json, tsconfig.json, t3.json
+    *.ts | *.json | bun.lock | apps/dashboard/* | apps/web/* | packages/*) js=true ;; # biome.json, tsconfig.json, t3.json
     *) everything=true ;;
   esac
 done <<<"$changed"

@@ -1,6 +1,6 @@
 {
-  "name": "plugbay-web",
-  "version": "0.0.1",
+  "name": "@plugbay/web",
+  "version": "0.0.0",
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
@@ -10,7 +10,6 @@
     "check": "ultracite check",
     "dev": "astro dev",
     "fix": "ultracite fix",
-    "prepare": "husky",
     "preview": "astro preview",
     "shots": "bun scripts/shot.ts / --full",
     "test": "playwright test",
@@ -35,8 +34,6 @@
     "@biomejs/biome": "2.5.15",
     "@playwright/test": "^1.64.0",
     "@types/node": "^24",
-    "husky": "^9.1.7",
-    "lint-staged": "^17.6.0",
     "typescript": "^6",
     "ultracite": "7.12.4"
   },

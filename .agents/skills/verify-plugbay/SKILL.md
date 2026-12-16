@@ -26,7 +26,7 @@ Rules and report format: the global `verify` skill. Safety: the root `AGENTS.md`
 - `check:clippy`, then `check:test`: clippy with `-D warnings`, then `cargo test --locked --workspace` (unit, end-to-end and export tests of the CLI, the gateway's test, the crates)
 - `check:deps`: dependency directions (`scripts/check-deps.ts`)
 - `check:docs`: links, repo paths and `mise run` tasks named in the docs (`scripts/check-docs.ts`)
-- `check:js`: biome, `tsc`, `bun test` (scripts and workspace packages)
+- `check:js`: biome, `tsc`, `bun test` (scripts and workspace packages); for `apps/web` its own lint (`ultracite check`), `astro check` and `astro build`. Its playwright tests are `mise run web:test`, outside `check`
 - `check:workflows` (actionlint) and `check:shell` (shellcheck)
 
 CLI baseline: 449 unit, 55 end_to_end, 5 export tests. A change that moves code must keep those counts; report them:

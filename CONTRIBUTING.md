@@ -8,6 +8,7 @@ One repo, a cargo workspace and a bun workspace:
 
 - `apps/cli`: the `plugbay` binary (everything that ships today)
 - `apps/gateway`: the cloud gateway, a skeleton that answers `GET /healthz`
+- `apps/web`: the marketing site (Astro); `mise run web:dev`, and `mise run web:test` for its browser tests, which `check` does not run
 - `apps/dashboard`, `packages/api-client`: TypeScript, placeholders for now
 - `crates/`: shared Rust crates, skeletons until a second user needs the code
 - `docs/roadmap.md` and `docs/decisions/`: where things stand and every design decision
@@ -19,7 +20,7 @@ One repo, a cargo workspace and a bun workspace:
 Tools come from [mise](https://mise.jdx.dev) (`mise install`, then `bun install` for the JS workspace), Rust from rustup. Every change should pass what CI runs:
 
 ```sh
-mise run check          # fmt, clippy, tests, dependency directions, doc links, JS lint/typecheck/tests, GitHub workflows, shell scripts
+mise run check          # fmt, clippy, tests, dependency directions, doc links, JS lint/typecheck/tests, site build, GitHub workflows, shell scripts
 mise run check-changed  # only what the changes against origin/main need
 ```
 
