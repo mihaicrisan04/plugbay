@@ -1,8 +1,8 @@
 # Config schema
 
-The semantics are settled ([plan.md](plan.md#config-model)). The bar for the file shape: as elegant and obvious as `mise.toml`. Someone should read a `plugbay.toml` once and understand it.
+The semantics are settled ([the config model decision](decisions/2026-10-13-config-model.md)). The bar for the file shape: as elegant and obvious as `mise.toml`. Someone should read a `plugbay.toml` once and understand it.
 
-**Status:** v0.2 adds the catalog (below) and `plugbay use` / `unuse` / `add` / `remove` to edit files without opening them. v0.1 ships the shape below (Direction B with a small bundled registry). It is provisional: Mihai has not signed it off yet, and the parser lives in one module (`src/config.rs` plus its stages in `src/config/`: `file.rs` parses, `merge.rs` layers, `build.rs` resolves servers) so changing it stays cheap. The original drafts and open questions are kept further down.
+**Status:** v0.2 adds the catalog (below) and `plugbay use` / `unuse` / `add` / `remove` to edit files without opening them. v0.1 ships the shape below (Direction B with a small bundled registry). It is provisional: Mihai has not signed it off yet, and the parser lives in one module (`apps/cli/src/config.rs` plus its stages in `apps/cli/src/config/`: `file.rs` parses, `merge.rs` layers, `build.rs` resolves servers) so changing it stays cheap. The original drafts and open questions are kept further down.
 
 ## v0.1 shape
 
@@ -57,7 +57,7 @@ Table fields:
 | `command`, `args`, `env`, `cwd` | stdio server; needs trust when it comes from a project file |
 | `tools`, `exclude_tools` | glob filters on the upstream tool names |
 
-A server needs either `url` or `command`, unless its name is in the registry (`src/registry.rs`). Registry entries are remote-only, so they never run code.
+A server needs either `url` or `command`, unless its name is in the registry (`apps/cli/src/registry.rs`). Registry entries are remote-only, so they never run code.
 
 ### Catalog
 

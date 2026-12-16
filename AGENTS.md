@@ -2,47 +2,67 @@
 
 mise for MCP servers. Small committable `plugbay.toml` files declare which MCP servers, and which account for each, a directory tree needs. Every AI agent started there (Claude Code, Codex, T3 Code) gets exactly those servers through one global entry, with credentials resolved securely on the machine.
 
-Status: v0.3.2, released through `brew install mihaicrisan04/tap/plugbay`, public at github.com/mihaicrisan04/plugbay, work on `main`. Roadmap and next steps in `docs/plan.md`.
+Status: v0.3.2, released through `brew install mihaicrisan04/tap/plugbay`, public at github.com/mihaicrisan04/plugbay, work on `main`. v1 (a cloud gateway) is in phase 1, this monorepo skeleton. Where things stand and what comes next: `docs/roadmap.md`.
 
-## Read first
+## Layout
 
-- `docs/plan.md`: vision, positioning, every settled decision, v0.1 scope, spike slice. Source of truth; update it when a decision changes
-- `docs/config-schema.md`: the config file shape is **open**. Goal is mise-level elegance. Settle it with Mihai before building the parser beyond the spike's minimal schema
-- `docs/research.md`: competitors (Toolport, 1MCP, Docker MCP Gateway, ToolHive…), client behaviour facts, OAuth realities
+Every app and crate has its own `AGENTS.md`. Read it before changing anything in that folder: Claude Code loads it by itself (through the `CLAUDE.md` symlink beside it) when it reads files there, Codex only when it starts inside the folder.
 
-## Core ideas (details in the plan)
+| Folder | What |
+|---|---|
+| `apps/cli` | the `plugbay` binary (shim, daemon, every command); all shipped code lives here today |
+| `apps/gateway` | the cloud service (Rust, axum), a skeleton that answers `GET /healthz` |
+| `apps/dashboard` | web dashboard (TypeScript), placeholder |
+| `apps/web` | marketing site, placeholder until it moves in from plugbay-web |
+| `crates/protocol`, `crates/core`, `crates/vault`, `crates/oauth`, `crates/router` | shared Rust crates, skeletons until the gateway needs their code |
+| `crates/testing` | test support (echo server, fake OAuth provider), skeleton |
+| `packages/api-client` | TypeScript client for the gateway API, generated |
+| `infra` | hosting for the gateway, placeholder |
+| `scripts` | repo checks (`check-deps.ts`, `check-docs.ts`, `check-changed.sh`) and dev helpers (`dev-env.sh`, `seed-cargo-target.sh`) |
+| `packaging` | Homebrew formula template and macOS signing (`release` skill) |
+| `docs` | `roadmap.md`, `decisions/`, `config-schema.md`, `research.md`, `releasing.md` |
 
-- **Hierarchy like mise:** walk from `/` to the project dir, deeper wins, merged field by field. `name = false` disables an inherited server, `root = true` stops inheritance. `plugbay.local.toml` holds personal overrides
-- **Accounts are first-class:** the same server with different accounts per project (`posthog:client-a` vs `posthog:client-b`). Binding one server to two accounts is an error unless explicitly opted in. Wrong-account mix-ups are the #1 pain this exists to kill
-- **Router, not a config generator:** each agent runs the `plugbay` stdio shim → unix socket → auto-started daemon that resolves config, shares upstream servers per (server identity, account), and passes tools through as `server__tool`
-- **Project detection:** `CLAUDE_PROJECT_DIR` / explicit flag > MCP roots (hint only) > shim cwd (ignore `/`, `$HOME`) > global
-- **Config never holds secrets.** OAuth logins and static tokens (`plugbay login <server> --token`) live in the OS keychain; stdio env secrets are refs (`op://`, `keychain:`, `env:`, `fnox:`)
-- **Credentials bind to server identity** (URL / OAuth issuer / stdio command hash) plus account, so a repo can't redirect a token by redefining a server name
-- **Trust only for executable config** (stdio commands, secret refs) in project files: one in-agent prompt, `plugbay trust` as fallback, hashing only the executable parts so an edit to them asks again. Never trusted on sight: an agent can write files too. The global config is always trusted
+Root config: `Cargo.toml` (workspace, the version in `[workspace.package]`), `package.json` + `bun.lock` (bun workspace), `biome.json`, `mise.toml` (tools and every task; `mise tasks` lists them), `t3.json` (T3 Code worktree setup, Dev, Check).
 
-## Stack
+## Dependency rule
 
-- Rust, tokio, `rmcp` 3.x (official SDK; the one Codex uses; full OAuth client incl. CIMD/DCR/refresh), `keyring` for the keychain, possibly `fnox-core` for secret refs
-- Single binary: `plugbay connect` (shim), `plugbay daemon`, plus user commands (`ls`, `accounts`, `use`, `add`, `search`, `login`, `trust`, `migrate`, `doctor`, `setup`, `tools`, `call`, `restart`, `logs`; all take `-C <dir>`)
-- Verify loop: `cargo fmt`, `cargo clippy --all-targets -- -D warnings`, `cargo test` (end-to-end tests in `tests/` drive the real binary against `examples/echo_server.rs`)
-- Debug: `plugbay daemon --log-level debug` runs the daemon in the foreground; otherwise it logs to `~/.local/state/plugbay/daemon.log`. `PLUGBAY_HOME=/tmp/x` isolates config + state (tests use it). Agents can call the `plugbay__status` tool; `plugbay tools` / `plugbay call <server>__<tool>` show and run exactly what an agent in that directory gets, `plugbay logs -f` tails the daemon log
+Dependencies point downward only: apps → `plugbay-router` → `plugbay-oauth`, `plugbay-vault` → `plugbay-core` → `plugbay-protocol`, no same-layer edges. `apps/cli` and `apps/gateway` never import each other; what both need moves down into a crate. `plugbay-testing` is only ever a dev-dependency. TypeScript reaches Rust only through `@plugbay/api-client`. `mise run check:deps` enforces all of it, and fails on a crate missing from the layer table in `scripts/check-deps.ts`.
 
-## Working rules
+## Commands
 
-- Readability first, then performance. Reuse crates before writing abstractions
-- Agents must be able to debug this: structured logs (`tracing`) from daemon and shim, a `--log-level` flag, and a way to run the daemon in the foreground
-- Never write real tokens or API keys into the repo, test fixtures or logs. Redact secret-shaped values in debug output
-- Treat all upstream server metadata (OAuth endpoints, URLs) as hostile input; validate before use (lesson from mcp-remote CVE-2025-6514)
-- Test against real clients early: Claude Code and Codex are the v1 targets, T3 Code comes for free through them
-- Keep `docs/plan.md` current; record new decisions there rather than in chat
+```sh
+mise run check              # everything CI checks: fmt, clippy, tests, deps, docs, JS, workflows, shell
+mise run check-changed      # only the checks the changes against origin/main need
+mise run dev                # dev daemon in the foreground, debug logs, isolated home
+mise run cli -- <args>      # the dev CLI against that home, in its own root = true project: mise run cli -- ls
+mise run dev:reset          # stop the dev daemon and wipe the isolated home
+mise run worktree:setup     # fresh worktree: tools, bun install, cargo target seeded from a sibling, warm-up build
+```
 
-## Code map
+## Safety, everywhere
 
-- `src/main.rs` CLI · `shim.rs` (`connect`, daemon start, retire on upgrade) + `shim/{relay,conversation}.rs` (line relay and moving a session to a new daemon; what the shim tracks of the MCP conversation) → `daemon.rs` (socket, control, idle exit) → `session.rs` (one agent: refresh, upstream connects, routing, config watch) + `session/{enable,login,prompt,render,tools}.rs` (session pins, login stubs, trust/account prompts, instructions and status, built-in tools) → `upstream.rs` (shared upstream pool) + `upstream/stdio.rs` (process groups, message cap)
-- `config.rs` + `config/{file,merge,build,urls}.rs` + `registry.rs` (built-in servers; `registry/official.rs`: the official MCP Registry client) + `project.rs`: resolution (catalog = global entries with `enabled = false`) · `index.rs`: every config directory seen, for commands that work from anywhere
-- `secrets.rs`, `credentials.rs`, `oauth.rs`, `trust.rs`, `identity.rs`: security and verified accounts
-- `commands/`: `access.rs` (login/logout/trust), `inspect.rs` (ls/accounts/why), `pins.rs` (use/unuse/add/remove), `search.rs` (search, `add --from`), `live.rs` (tools/call through a real session, restart), `logs.rs` · `clients.rs` + `clients/{claude,codex,import,migrate,export}.rs`: native client configs, `setup`, `migrate`, `export` · `doctor.rs`
+- The installed plugbay (`/opt/homebrew/bin/plugbay`) serves the developer's running agents, this one included. Never run it, never stop or signal its daemon (no `pkill plugbay`, kill only PIDs you started), never touch the keychain, `~/.config/plugbay` or `~/.local/state/plugbay`.
+- Every dev run goes through `mise run dev` / `mise run cli`, which set `PLUGBAY_HOME` and `PLUGBAY_INSECURE_TEST_VAULT` (a file instead of the keychain) and run the CLI in a `root = true` project inside that home, never in a checkout (a worktree resolves to the main checkout's real `plugbay.toml`). `-C` into a checkout is refused. Finish with `mise run dev:reset`.
+- Never write real tokens or API keys into the repo, test fixtures or logs. Redact secret-shaped values in debug output.
+- Treat all upstream server metadata (OAuth endpoints, URLs, registry answers, tool descriptions) as hostile input; validate before use (lesson from mcp-remote CVE-2025-6514).
+- Never read `.env` or secret files. Tags, pushes, releases and anything published wait for Mihai's go-ahead.
+
+## Decisions
+
+- `docs/roadmap.md`: status, v1 phases, next steps, open questions, the backlog waiting on Mihai.
+- `docs/decisions/`: one dated file per decision, the source of truth. A changed decision gets recorded there, not in chat (`working-with-plans`).
+- `docs/config-schema.md`: the config file shape is **open**. Goal is mise-level elegance. Settle it with Mihai before building the parser beyond the spike's minimal schema.
+- `docs/research.md`: competitors (Toolport, 1MCP, Docker MCP Gateway, ToolHive…), client behaviour facts, OAuth realities.
 
 ## Skills
 
-Project skills live in `.agents/skills/`; `.claude/skills` is a symlink to it, so both Claude and other agents see the same set. Load `plugbay-rust` (house style, wins on conflicts) and `rust-best-practices` (Apollo's handbook) before writing Rust here.
+Project skills live in `.agents/skills/`; `.claude/skills` is a symlink to it, so Claude and other agents see the same set. Claude: the Skill tool; others: read `.agents/skills/<name>/SKILL.md`.
+
+| Skill | Load when |
+|---|---|
+| `plugbay-conventions` | any change here: layout, when code moves into a crate, naming, security and logging rules, TypeScript rules |
+| `plugbay-rust` | before writing or reviewing Rust (house style, wins on conflicts) |
+| `rust-best-practices` | with `plugbay-rust` (Apollo's handbook) |
+| `verify-plugbay` | proving a change on the real CLI, daemon or gateway, before calling it done |
+| `release` | cutting a release, bumping the version, signing, the Homebrew formula |
+| `working-with-plans` | planning, recording a decision, resuming or closing out work |

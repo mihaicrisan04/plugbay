@@ -13,7 +13,7 @@ House rules distilled from Zed's `.rules`, mise's agent guide and Mihai's prefer
 - No clever one-liners: long iterator chains with nested closures, `Option` combinator soup, or turbofish puzzles become a named function, a `match`, or a plain `for` loop
 - Full words for names (`server`, `account`, `upstream`, never `s`, `acct`, `up`). Functions say what they do: `resolve_project_dir`, not `rpd` or `handle`
 - A function that needs a paragraph of comment is the wrong function: split it and name the parts. Comments explain *why* only, in a line or two. No comments that narrate the code, no section banners
-- Prefer adding to an existing file over creating many small files; a new file is a new logical component. Never `mod.rs`: use `src/thing.rs` + `src/thing/part.rs`
+- Prefer adding to an existing file over creating many small files; a new file is a new logical component. Never `mod.rs`: use `thing.rs` + `thing/part.rs`
 - Reuse a crate or an existing helper before writing an abstraction. No traits with one implementation, no generics where a concrete type reads better
 
 ## Errors
@@ -64,7 +64,7 @@ House rules distilled from Zed's `.rules`, mise's agent guide and Mihai's prefer
 Run before reporting work as done, and fix everything it reports:
 
 ```sh
-cargo fmt
-cargo clippy --all-targets -- -D warnings
-cargo test
+cargo fmt --all
+mise run check            # fmt check, clippy, tests and the rest of CI, for the whole workspace
+mise run check-changed    # or only the checks the branch's changes need
 ```

@@ -22,7 +22,7 @@ The release itself uses the built-in `GITHUB_TOKEN`; only the tap update and sig
 ## Cutting a release
 
 1. Make sure `main` is green in CI and `README.md` exists (it ships in every tarball; the build fails without it).
-2. Bump `version` in `Cargo.toml`, then run `cargo build` so `Cargo.lock` picks it up.
+2. Bump `version` under `[workspace.package]` in the root `Cargo.toml`, then run `cargo build` so `Cargo.lock` picks it up.
 3. Commit (`chore: release v0.2.0`), then tag and push:
 
    ```sh
@@ -36,7 +36,7 @@ A tag with a hyphen (`v0.2.0-rc.1`) is published as a GitHub prerelease and does
 
 ## What the workflow does
 
-1. **check-version** fails the run if the tag does not match the `Cargo.toml` version.
+1. **check-version** fails the run if the tag does not match the `plugbay` package version (set in the root `Cargo.toml`).
 2. **build** compiles `--release --locked` for each target and packs `plugbay-v{version}-{target}.tar.gz` (containing `plugbay`, `README.md`, `LICENSE`) plus a `.sha256` file:
 
    | Target | Runner |
@@ -57,9 +57,9 @@ If the tap step fails (missing secret or deploy key removed), fix it and re-run 
 `packaging/homebrew/plugbay.rb` is a template with `@VERSION@` and `@SHA256_...@` placeholders, so render it first. To test before tagging, package a local build and point the formula at it with a `file://` URL:
 
 ```sh
-version=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')
+version=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "plugbay") | .version')
 dist=/tmp/plugbay-dist && rm -rf "$dist" && mkdir -p "$dist/stage"
-cargo build --release --locked
+cargo build --release --locked -p plugbay
 cp target/release/plugbay README.md LICENSE "$dist/stage/"
 tar -czf "$dist/plugbay-v$version-aarch64-apple-darwin.tar.gz" -C "$dist/stage" .
 (cd "$dist" && shasum -a 256 *.tar.gz > SHA256SUMS)
@@ -88,7 +88,7 @@ After a real release, render against the published checksums instead (`gh releas
 
 ### macOS signing and notarization
 
-macOS ties "Always Allow" keychain access to the code signature. The linker only ad-hoc signs, and an ad-hoc signature changes with every build, so an unsigned plugbay asks again after every `brew upgrade` (one prompt: every secret lives in the `plugbay-vault` item, see `src/vault.rs`). Signed with a Developer ID under a fixed identifier (`io.github.mihaicrisan04.plugbay`), the identity stays the same across upgrades and the prompt is gone. The first signed version still asks once, since the item was last allowed for an unsigned build.
+macOS ties "Always Allow" keychain access to the code signature. The linker only ad-hoc signs, and an ad-hoc signature changes with every build, so an unsigned plugbay asks again after every `brew upgrade` (one prompt: every secret lives in the `plugbay-vault` item, see `apps/cli/src/vault.rs`). Signed with a Developer ID under a fixed identifier (`io.github.mihaicrisan04.plugbay`), the identity stays the same across upgrades and the prompt is gone. The first signed version still asks once, since the item was last allowed for an unsigned build.
 
 The **sign and notarize** step runs `packaging/macos/sign.sh` on both macOS targets: it imports the certificate into a throwaway keychain, signs with the hardened runtime and a timestamp, and notarizes through `xcrun notarytool`. A bare binary can't be stapled, so Gatekeeper checks the notarization online. Without the secrets it warns and leaves the binary ad-hoc signed.
 
