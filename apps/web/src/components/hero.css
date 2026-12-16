@@ -1,0 +1,186 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* The cables of the drawing run down into the ground line under the zone.
+     (.zone.hero: the zone's own padding must lose to this, whatever order the
+     stylesheets load in.) */
+  .zone.hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 18px 0;
+    border-bottom: 1px solid var(--color-ink);
+  }
+
+  /* The next zone's frame ticks sit on that ground line, not under it. */
+  .zone.hero + .zone > .zone-ref::before,
+  .zone.hero + .zone::after {
+    top: -1px;
+  }
+
+  .statement {
+    margin-top: 32px;
+  }
+
+  /* The big voice. */
+  .headline {
+    font-family: var(--font-display);
+    font-size: clamp(68px, 9.4vw, 136px);
+    font-weight: 300;
+    line-height: 0.88;
+    text-transform: uppercase;
+  }
+
+  .headline > span {
+    display: block;
+  }
+
+  /* (.statement > ...: this adjusts a shared class, so it must outrank it
+     whatever order the stylesheets load in.) */
+  .statement > .subhead {
+    max-width: 380px;
+    margin-top: 24px;
+    font-size: 19px;
+  }
+
+  .subhead > code {
+    font-family: var(--font-mono);
+    font-size: 16px;
+  }
+
+  /* Narrow: the command on one line, then Copy and GitHub side by side. */
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 24px;
+  }
+
+  .actions > .command {
+    display: contents;
+  }
+
+  .actions .command-text {
+    grid-column: 1 / -1;
+    border: 1px solid var(--color-ink);
+    border-bottom: 0;
+  }
+
+  /* The drawing runs to the frame, so the frame is its crop. Its own pixels
+     are the limit: 1158 of them, two per CSS pixel. */
+  .pictorial {
+    justify-self: end;
+    width: calc(100% + var(--pad));
+    max-width: 579px;
+    margin: 116px calc(var(--pad) * -1) 0 0;
+  }
+
+  /* No grid over the bay: each server is named over its column of sockets,
+     each directory lettered on its row, and the letters keyed to the paths. */
+  .pictorial {
+    container: bay / inline-size;
+  }
+
+  .bay-name,
+  .bay-key {
+    position: absolute;
+    font-size: 13px;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .bay-name {
+    bottom: calc(100% + 9px);
+    translate: -50% 0;
+  }
+
+  /* On the narrowest phones the columns sit closer than their names are wide,
+     so the outer two names lean away from the middle one. */
+  @media (max-width: 359px) {
+    .bay-name:first-child {
+      translate: -62% 0;
+    }
+
+    .bay-name:has(+ .bay-mark) {
+      translate: -38% 0;
+    }
+  }
+
+  .bay-mark {
+    position: absolute;
+    left: 3.45%;
+    background: var(--color-paper);
+    translate: -50% -50%;
+  }
+
+  /* Narrow: the key stands over the names. */
+  .bay-key {
+    bottom: calc(100% + 40px);
+    left: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+  }
+
+  .bay-key > span {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  /* Wide enough: the key sits right of the plate, level with its top. */
+  @container bay (min-width: 520px) {
+    .bay-key {
+      top: 0;
+      bottom: auto;
+      left: 67.7%;
+      flex-direction: column;
+      gap: 8px;
+    }
+  }
+
+  @media (min-width: 480px) {
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .actions > .command {
+      display: flex;
+    }
+
+    .actions .command-text {
+      border: 0;
+    }
+  }
+
+  @media (min-width: 720px) {
+    .zone.hero {
+      padding-top: 24px;
+    }
+  }
+
+  /* Side by side. The statement holds the top left; the drawing stands on the
+     ground line at the right, and most of the zone is left empty. */
+  @media (min-width: 960px) {
+    .zone.hero {
+      grid-template-rows: auto 1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 44%);
+      column-gap: 40px;
+      min-height: calc(100svh - 2 * var(--strip) - 2px);
+    }
+
+    .masthead {
+      grid-area: 1 / 1 / auto / -1;
+    }
+
+    .statement {
+      grid-area: 2 / 1;
+      padding-bottom: 72px;
+    }
+
+    .pictorial {
+      grid-area: 2 / 2;
+      align-self: end;
+    }
+  }
+}

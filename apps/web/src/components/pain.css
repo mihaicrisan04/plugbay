@@ -1,0 +1,35 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .pain {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .pain-title {
+    max-width: 18ch;
+  }
+
+  /* One line where the sheet is wide enough for it.
+     (.pain > ...: must outrank the shared class it adjusts.) */
+  .pain > .pain-line {
+    max-width: 80ch;
+  }
+
+  /* The figure is drawn 1100 wide. It gets the full sheet, and air above it. */
+  .pain > .correction {
+    max-width: 1100px;
+    margin-top: 24px;
+  }
+
+  @media (min-width: 720px) {
+    .pain {
+      gap: 28px;
+    }
+
+    .pain > .correction {
+      margin-top: 36px;
+    }
+  }
+}
