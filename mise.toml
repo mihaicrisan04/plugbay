@@ -1,0 +1,84 @@
+# Rust comes from rustup (CI uses stable), so it is not pinned here.
+[tools]
+actionlint = "1.7.12" # with shellcheck, lints .github in `mise run check`
+shellcheck = "0.11.0"
+bun = "1.4.2" # the JS workspace and scripts/*.ts; same as packageManager in package.json
+
+[tasks.check]
+description = "Everything CI checks: fmt, clippy, tests, dependency directions, doc links, JS lint/typecheck/tests, GitHub workflows and shell scripts"
+depends = ["check:*"]
+
+[tasks.check-changed]
+description = "Only the checks the files changed against origin/main need (committed, uncommitted and untracked)"
+run = "scripts/check-changed.sh"
+
+[tasks."check:fmt"]
+hide = true
+run = "cargo fmt --all --check"
+
+[tasks."check:clippy"]
+hide = true
+run = "cargo clippy --locked --workspace --all-targets -- -D warnings"
+
+# After clippy, not beside it: the end-to-end tests run `cargo build` themselves, which would
+# wait on clippy's build lock and blow their readiness deadlines.
+[tasks."check:test"]
+hide = true
+depends = ["check:clippy"]
+run = "cargo test --locked --workspace"
+
+[tasks."check:docs"]
+hide = true
+description = "Links, repo paths and `mise run` tasks named in the docs exist"
+run = "bun scripts/check-docs.ts"
+
+[tasks."check:deps"]
+hide = true
+description = "Workspace dependencies point downward only (rules: docs/decisions/2026-12-16-v1-cloud-gateway-and-monorepo.md, Monorepo layout)"
+run = "bun scripts/check-deps.ts"
+
+# Needs `bun install` (worktree:setup runs it).
+[tasks."check:js"]
+hide = true
+run = ["bun run lint", "bun run typecheck", "bun run test"]
+
+[tasks."check:workflows"]
+hide = true
+run = "actionlint"
+
+[tasks."check:shell"]
+hide = true
+run = "git ls-files -z --cached --others --exclude-standard '*.sh' | xargs -0 shellcheck"
+
+[tasks.dev]
+description = "Run the dev-built daemon in the foreground (debug logs) in this worktree's isolated home"
+run = "scripts/dev-env.sh daemon --log-level debug"
+
+[tasks.cli]
+description = "Run the dev-built CLI against the same isolated home: mise run cli -- ls"
+run = "scripts/dev-env.sh"
+
+[tasks."dev:reset"]
+description = "Stop the dev daemon and wipe this worktree's isolated home"
+run = "scripts/dev-env.sh --reset"
+
+[tasks."worktree:setup"]
+description = "Make a fresh git worktree productive: tools, JS packages, a cargo build seeded from a sibling worktree, a warm-up build"
+usage = '''
+flag "--no-build" help="Skip the warm-up build"
+'''
+run = '''
+set -e
+summary=""
+report() { summary="$summary
+  $1"; }
+
+mise install; report "mise install: done"
+bun install --frozen-lockfile; report "bun install: done"
+seeded=$(scripts/seed-cargo-target.sh); report "cargo target: $seeded"
+cargo fetch --locked; report "cargo fetch: done"
+if [ "${usage_no_build:-}" = true ]; then report "warm-up build: skipped (--no-build)"
+else cargo test --locked --workspace --no-run; report "warm-up build: done (cargo test --no-run)"; fi
+
+echo "worktree:setup done:$summary"
+'''

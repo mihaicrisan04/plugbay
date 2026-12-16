@@ -1,13 +1,13 @@
 [package]
 name = "plugbay"
-version = "0.3.2"
-edition = "2024"
-rust-version = "1.89"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
 description = "mise for MCP servers: one entry in every agent, the right servers and accounts per directory"
-license = "Apache-2.0"
-repository = "https://github.com/mihaicrisan04/plugbay"
-homepage = "https://github.com/mihaicrisan04/plugbay"
-readme = "README.md"
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme = "../../README.md"
 keywords = ["mcp", "ai", "agents", "claude", "codex"]
 categories = ["command-line-utilities", "development-tools"]
 
@@ -43,8 +43,3 @@ url = "2.5.8"
 [dev-dependencies]
 insta = "1.49.0"
 tempfile = "3.27.0"
-
-[profile.release]
-lto = "thin"
-codegen-units = 1
-strip = true

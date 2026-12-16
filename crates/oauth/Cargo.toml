@@ -1,0 +1,16 @@
+[package]
+name = "plugbay-oauth"
+description = "OAuth client and validation of hostile OAuth metadata"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+plugbay-core.workspace = true
+
+# A skeleton: the edge above declares where this crate sits in the layers before any code uses it.
+[lints.cargo]
+unused_dependencies = "allow"

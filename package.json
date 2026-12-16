@@ -1,0 +1,20 @@
+{
+  "name": "plugbay",
+  "private": true,
+  "packageManager": "bun@1.4.2",
+  "workspaces": [
+    "apps/dashboard",
+    "packages/*"
+  ],
+  "scripts": {
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "typecheck": "tsc -p . && bun run --filter './apps/*' --filter './packages/*' typecheck",
+    "test": "bun test scripts && bun run --filter './apps/*' --filter './packages/*' test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@types/bun": "^1.4.2",
+    "typescript": "^7.0.2"
+  }
+}

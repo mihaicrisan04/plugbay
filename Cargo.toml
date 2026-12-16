@@ -1,0 +1,26 @@
+[workspace]
+members = ["apps/cli", "apps/gateway", "crates/*"]
+resolver = "3"
+
+[workspace.package]
+version = "0.3.2"
+edition = "2024"
+rust-version = "1.89"
+license = "Apache-2.0"
+repository = "https://github.com/mihaicrisan04/plugbay"
+homepage = "https://github.com/mihaicrisan04/plugbay"
+
+# The shared crates, so members name each other with `workspace = true`. Which may depend on
+# which is enforced by scripts/check-deps.ts (`mise run check:deps`).
+[workspace.dependencies]
+plugbay-protocol = { path = "crates/protocol" }
+plugbay-core = { path = "crates/core" }
+plugbay-vault = { path = "crates/vault" }
+plugbay-oauth = { path = "crates/oauth" }
+plugbay-router = { path = "crates/router" }
+plugbay-testing = { path = "crates/testing" }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
