@@ -1,0 +1,17 @@
+[package]
+name = "plugbay-router"
+description = "Sessions, the upstream pool and tool routing, shared by the daemon and the gateway"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+plugbay-oauth.workspace = true
+plugbay-vault.workspace = true
+
+# A skeleton: the edge above declares where this crate sits in the layers before any code uses it.
+[lints.cargo]
+unused_dependencies = "allow"

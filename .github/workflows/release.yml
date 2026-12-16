@@ -50,7 +50,7 @@ jobs:
           targets: ${{ matrix.target }}
 
       - name: build
-        run: cargo build --locked --release --target ${{ matrix.target }}
+        run: cargo build --locked --release --package plugbay --target ${{ matrix.target }}
 
       - name: sign and notarize
         if: runner.os == 'macOS'

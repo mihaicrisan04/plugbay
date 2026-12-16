@@ -1,0 +1,16 @@
+[package]
+name = "plugbay-vault"
+description = "Credential store: keychain backend, later a cloud backend"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+plugbay-core.workspace = true
+
+# A skeleton: the edge above declares where this crate sits in the layers before any code uses it.
+[lints.cargo]
+unused_dependencies = "allow"

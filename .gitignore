@@ -1,4 +1,5 @@
 /target
+node_modules/
 .DS_Store
 plugbay.local.toml
 .claude/worktrees/

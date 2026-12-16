@@ -1,0 +1,26 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .zone-head {
+    display: grid;
+    gap: 20px;
+  }
+
+  .files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px 40px;
+    align-items: flex-start;
+    margin-block: 48px;
+  }
+
+  @media (min-width: 720px) {
+    .zone-head {
+      gap: 28px;
+    }
+
+    .files {
+      margin-block: 64px;
+    }
+  }
+}

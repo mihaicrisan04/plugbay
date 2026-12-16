@@ -1,0 +1,9 @@
+[package]
+name = "plugbay-testing"
+description = "Test support: echo MCP server, fake OAuth provider, fixtures. Only ever a dev-dependency"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false

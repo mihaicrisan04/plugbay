@@ -8,6 +8,6 @@
 
 ## Checklist
 
-- [ ] `cargo fmt --all --check`, `cargo clippy --all-targets -- -D warnings` and `cargo test` pass
-- [ ] `docs/plan.md` updated if a design decision changed
+- [ ] `mise run check` passes
+- [ ] A decision file in `docs/decisions/` added or updated if a design decision changed, and `docs/roadmap.md` if the plan moved
 - [ ] No real tokens or keys in code, fixtures or logs

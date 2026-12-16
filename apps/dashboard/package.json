@@ -1,0 +1,13 @@
+{
+  "name": "@plugbay/dashboard",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@plugbay/api-client": "workspace:*"
+  }
+}

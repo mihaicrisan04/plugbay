@@ -35,7 +35,29 @@ jobs:
         run: cargo fmt --all --check
 
       - name: clippy
-        run: cargo clippy --locked --all-targets -- -D warnings
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
 
       - name: test
-        run: cargo test --locked
+        run: cargo test --locked --workspace
+
+  deps-and-js:
+    name: dependency directions, docs, js, workflows and shell
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # check:deps reads `cargo metadata`
+      - name: install rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      # bun, and node for the site (apps/web)
+      - name: install mise tools
+        uses: jdx/mise-action@v5
+
+      - name: install js packages
+        run: bun install --frozen-lockfile
+
+      # check:js also builds the site; its playwright tests (web:test) are not run here
+      - name: dependency directions, doc links, js lint, typecheck, tests and site build, actionlint, shellcheck
+        run: |
+          mise run check:deps ::: check:docs ::: check:js ::: check:workflows ::: check:shell

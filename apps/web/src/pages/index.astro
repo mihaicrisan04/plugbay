@@ -1,0 +1,23 @@
+---
+// plugbay.mihaicrisan.com: one drawing sheet, four zones. The zone letters on
+// the frame are the anchors.
+import Hero from "../components/Hero.astro";
+import Install from "../components/Install.astro";
+import OneFilePerTree from "../components/OneFilePerTree.astro";
+import Pain from "../components/Pain.astro";
+import TitleBlock from "../components/TitleBlock.astro";
+import { hero } from "../data/plugbay";
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout description={hero.subhead}>
+  <div class="sheet">
+    <main>
+      <Hero />
+      <Pain />
+      <OneFilePerTree />
+      <Install />
+    </main>
+    <TitleBlock />
+  </div>
+</Layout>

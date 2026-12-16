@@ -91,12 +91,12 @@ brew install mihaicrisan04/tap/plugbay
 Or with Cargo (Rust 1.89+):
 
 ```sh
-cargo install --locked --git https://github.com/mihaicrisan04/plugbay
+cargo install --locked --git https://github.com/mihaicrisan04/plugbay plugbay
 ```
 
 Homebrew also links the shorter `plug` and `pb`, which work exactly like `plugbay`. Installed another way? `ln -s plugbay pb` next to the binary does the same.
 
-Prebuilt binaries for macOS and Linux (arm64, x86_64) are on the [releases page](https://github.com/mihaicrisan04/plugbay/releases). To build from source: `git clone`, then `cargo build --release`.
+Prebuilt binaries for macOS and Linux (arm64, x86_64) are on the [releases page](https://github.com/mihaicrisan04/plugbay/releases). To build from source: `git clone`, then `cargo build --release -p plugbay`.
 
 ## Quick start
 
@@ -256,7 +256,7 @@ v0.2, used daily across its author's client and personal projects. macOS first; 
 
 ## Contributing
 
-Issues and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md) for the verify loop and debugging tips. Design decisions are recorded in [docs/plan.md](docs/plan.md).
+Issues and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md) for the repo layout, the verify loop and debugging tips. The roadmap is [docs/roadmap.md](docs/roadmap.md); design decisions are recorded in [docs/decisions/](docs/decisions/).
 
 ## License
 

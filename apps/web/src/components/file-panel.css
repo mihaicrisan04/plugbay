@@ -1,0 +1,40 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* The cut corner is the fold of the file mark, at full size. */
+  .file-panel {
+    position: relative;
+    width: fit-content;
+    font-size: var(--code);
+  }
+
+  .file-panel > .window-bar {
+    padding-right: 22px;
+    margin: -1px -1px 0;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+  }
+
+  /* Paper over the box's own corner, a little oversized so no sliver of the
+     border survives. Its diagonal lies on the bar's cut. */
+  .file-panel::before {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    width: 16px;
+    height: 16px;
+    content: "";
+    background: var(--color-paper);
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+  }
+
+  .file-source {
+    padding: 8px 16px 10px 10px;
+  }
+
+  .file-line {
+    position: relative;
+    display: block;
+    line-height: 22px;
+    white-space: pre;
+  }
+}
